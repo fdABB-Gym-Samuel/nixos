@@ -18,11 +18,12 @@
     ../home-modules/batsignal.nix
     ../home-modules/ssh.nix
     ../home-modules/qsbar.nix
+    ../home-modules/firefox.nix
+    ../home-modules/claude.nix
   ];
 
   home.packages = with pkgs; [
     kitty
-    firefox
     onlyoffice-desktopeditors
 
     fastfetch
@@ -38,8 +39,8 @@
 
     signal-desktop
 
-    inputs.nvim.packages.${pkgs.system}.default
-    inputs.depot.packages.${pkgs.system}.sandbox.claude-code
+    inputs.nvim.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.depot.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sandbox.claude-code
 
     prismlauncher
   ];

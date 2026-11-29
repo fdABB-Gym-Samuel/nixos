@@ -9,6 +9,44 @@
   # Idle handling for every home-manager user on the host: dim, lock,
   # screen off, then suspend.
   home-manager.sharedModules = [
+    (
+      { pkgs, lib, ... }:
+      let
+        # Toggles awake mode, which holds a logind inhibitor that blocks
+        # suspend/hibernate and makes closing the lid do nothing. Dimming,
+        # locking and screen-off still happen as usual.
+        awake-mode = pkgs.writeShellApplication {
+          name = "awake-mode";
+          runtimeInputs = [ pkgs.libnotify ];
+          text = ''
+            if systemctl --user is-active --quiet awake-mode.service; then
+              systemctl --user stop awake-mode.service
+              notify-send -a "Awake mode" "Awake mode off" "Idle suspend and lid suspend are back on."
+            else
+              systemctl --user start awake-mode.service
+              notify-send -a "Awake mode" "Awake mode on" "Won't suspend on idle or when the lid is closed."
+            fi
+          '';
+        };
+      in
+      {
+        home.packages = [ awake-mode ];
+
+        systemd.user.services.awake-mode = {
+          Unit.Description = "Block suspend and lid-close handling";
+          Service.ExecStart = "${pkgs.systemd}/bin/systemd-inhibit --what=sleep:handle-lid-switch --who=awake-mode --why='Awake mode' --mode=block ${pkgs.coreutils}/bin/sleep infinity";
+        };
+
+        wayland.windowManager.hyprland.settings.bind = [
+          {
+            _args = [
+              "SUPER + A"
+              (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("awake-mode")'')
+            ];
+          }
+        ];
+      }
+    )
     {
       services.hypridle = {
         enable = true;

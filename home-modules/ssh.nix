@@ -4,14 +4,15 @@
   services.ssh-agent.enable = true;
   programs.ssh = {
     enable = true;
-    addKeysToAgent = "yes";
-    matchBlocks = {
+    enableDefaultConfig = false;
+    settings = {
+      "*".AddKeysToAgent = "yes";
       "git.cenitly.com" = {
-        hostname = "git.cenitly.com";
-        port = 18088;
-        user = "forgejo";
-        identityFile = "~/.ssh/id_ed25519";
-        identitiesOnly = true;
+        HostName = "git.cenitly.com";
+        Port = 18088;
+        User = "forgejo";
+        IdentityFile = "~/.ssh/id_ed25519";
+        IdentitiesOnly = true;
       };
     };
   };

@@ -5,6 +5,11 @@
     ./packages.nix
     ./bluetooth.nix
     ../../modules/laptop-power.nix
+    ../../modules/yubikey.nix
+  ];
+
+  boot.initrd.luks.devices."luks-c18d26ba-ac6c-445e-b77d-f8d347eaf07a".crypttabExtraOpts = [
+    "fido2-device=auto"
   ];
 
   # Stop charging at 90% to slow battery wear while keeping most of the runtime.

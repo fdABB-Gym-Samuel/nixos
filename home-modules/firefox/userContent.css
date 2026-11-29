@@ -1,0 +1,21 @@
+/* about: pages only; firefox.nix wraps this (with mocha.css) in an
+ * @-moz-document rule so the tokens never leak into websites. */
+
+/* New tab / home page. */
+:root {
+  --newtab-background-color: var(--ctp-base) !important;
+  --newtab-background-color-secondary: var(--ctp-mantle) !important;
+  --newtab-background-card: var(--ctp-mantle) !important;
+  --newtab-text-primary-color: var(--ctp-text) !important;
+  --newtab-text-secondary-color: var(--ctp-subtext0) !important;
+  --newtab-element-hover-color: var(--ctp-surface0) !important;
+  --newtab-element-active-color: var(--ctp-surface1) !important;
+  --newtab-button-background: var(--ctp-surface0) !important;
+  --newtab-button-hover-background: var(--ctp-surface1) !important;
+  --newtab-button-active-background: var(--ctp-surface2) !important;
+  --newtab-button-text: var(--ctp-text) !important;
+  --newtab-primary-action-background: var(--ctp-mauve) !important;
+  --newtab-primary-element-text-color: var(--ctp-crust) !important;
+  --newtab-wordmark-color: var(--ctp-text) !important;
+  --newtab-overlay-color: rgb(17 17 27 / 0.85) !important;
+}

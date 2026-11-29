@@ -5,7 +5,7 @@
   ...
 }:
 let
-  sandbox = inputs.depot.legacyPackages.${pkgs.system}.sandbox;
+  sandbox = inputs.depot.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sandbox;
 in
 {
   imports = [
@@ -21,12 +21,13 @@ in
     ../home-modules/batsignal.nix
     ../home-modules/ssh.nix
     ../home-modules/qsbar.nix
+    ../home-modules/firefox.nix
+    ../home-modules/claude.nix
   ];
 
   home.packages =
     (with pkgs; [
       kitty
-      firefox
       onlyoffice-desktopeditors
 
       fastfetch
@@ -42,7 +43,7 @@ in
 
       signal-desktop
 
-      inputs.nvim.packages.${pkgs.system}.default
+      inputs.nvim.packages.${pkgs.stdenv.hostPlatform.system}.default
 
       prismlauncher
     ])

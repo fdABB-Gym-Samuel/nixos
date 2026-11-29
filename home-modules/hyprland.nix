@@ -80,8 +80,19 @@ let
   luaStr = lib.generators.toLua { };
 
   # hl.bind(keys, dispatcher[, opts]); the dispatcher is a raw Lua expression.
-  mkBind = keys: dispatcher: { _args = [ keys (mkLuaInline dispatcher) ]; };
-  mkBindWith = opts: keys: dispatcher: { _args = [ keys (mkLuaInline dispatcher) opts ]; };
+  mkBind = keys: dispatcher: {
+    _args = [
+      keys
+      (mkLuaInline dispatcher)
+    ];
+  };
+  mkBindWith = opts: keys: dispatcher: {
+    _args = [
+      keys
+      (mkLuaInline dispatcher)
+      opts
+    ];
+  };
   exec = cmd: "hl.dsp.exec_cmd(${luaStr cmd})";
 
   # Old bindel/bindl flags: e = repeating, l = locked (works on the lockscreen).
@@ -126,7 +137,9 @@ let
     ) (lib.range 1 10)
   );
 
-  screenshotCmd = ''FILE=$HOME/images/screenshots/$(date +%Y-%m-%d_%H:%M:%S).png && grim -g "$(slurp)" "$FILE" && wl-copy < "$FILE" && notify-send -i "$FILE" "Screenshot" "Saved to $FILE"'';
+  # grim won't create missing directories, so make sure the target exists.
+  screenshotDir = "${config.xdg.userDirs.pictures}/screenshots";
+  screenshotCmd = ''mkdir -p "${screenshotDir}" && FILE="${screenshotDir}/$(date +%Y-%m-%d_%H:%M:%S).png" && grim -g "$(slurp)" "$FILE" && wl-copy < "$FILE" && notify-send -i "$FILE" "Screenshot" "Saved to $FILE"'';
 
   startupCommands = [
     "${wallpaperScript} ${host.wallpaperMonitor} --current"
@@ -159,8 +172,18 @@ in
     # apps run under XWayland and their content doesn't track the tiled window
     # size on fractionally scaled monitors.
     env = [
-      { _args = [ "ELECTRON_OZONE_PLATFORM_HINT" "auto" ]; }
-      { _args = [ "NIXOS_OZONE_WL" "1" ]; }
+      {
+        _args = [
+          "ELECTRON_OZONE_PLATFORM_HINT"
+          "auto"
+        ];
+      }
+      {
+        _args = [
+          "NIXOS_OZONE_WL"
+          "1"
+        ];
+      }
     ];
 
     # exec-once equivalent: run once when hyprland starts.
@@ -168,7 +191,9 @@ in
       _args = [
         "hyprland.start"
         (mkLuaInline (
-          "function()\n" + lib.concatMapStrings (cmd: "  hl.exec_cmd(${luaStr cmd})\n") startupCommands + "end"
+          "function()\n"
+          + lib.concatMapStrings (cmd: "  hl.exec_cmd(${luaStr cmd})\n") startupCommands
+          + "end"
         ))
       ];
     };

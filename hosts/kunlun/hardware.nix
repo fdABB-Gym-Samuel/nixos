@@ -54,8 +54,10 @@
     ];
   };
 
+  # Swapfile inside the LUKS volume (btrfs subvolume /swap) so hibernation
+  # images are encrypted. Created with: btrfs filesystem mkswapfile --size 16g
   swapDevices = [
-    { device = "/dev/disk/by-uuid/318f3cf7-e505-457e-abd7-b57775b5b783"; }
+    { device = "/swap/swapfile"; }
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

@@ -14,6 +14,7 @@
   environment.systemPackages = with pkgs; [
     wget
     curl
+    psmisc
 
     wl-clipboard
 

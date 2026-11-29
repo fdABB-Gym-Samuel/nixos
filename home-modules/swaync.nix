@@ -19,9 +19,10 @@
       control-center-layer = "top";
       control-center-width = 360;
       control-center-height = -1;
-      control-center-margin-top = 8;
-      control-center-margin-bottom = 8;
-      control-center-margin-right = 8;
+      # Match Hyprland's gaps_out so the panel lines up with tiled windows.
+      control-center-margin-top = 6;
+      control-center-margin-bottom = 30;
+      control-center-margin-right = 30;
       control-center-margin-left = 0;
 
       notification-window-width = 360;
@@ -70,11 +71,18 @@
           min = 5;
         };
         mpris = {
-          image-size = 96;
-          image-radius = 8;
+          image-size = 64;
+          image-radius = 6;
         };
       };
     };
+
+    # Catppuccin Mocha on top of swaync's default stylesheet: the default
+    # still provides the layout, ./swaync/style.css only restyles it.
+    style = ''
+      @import url("file://${config.services.swaync.package}/etc/xdg/swaync/style.css");
+    ''
+    + builtins.readFile ./swaync/style.css;
   };
 
 }

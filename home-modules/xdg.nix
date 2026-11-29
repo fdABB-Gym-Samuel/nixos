@@ -11,12 +11,14 @@ in
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
-      xdg-desktop-portal-wlr
       xdg-desktop-portal-gtk
       xdg-desktop-portal-hyprland
     ];
 
-    config.common.default = "gnome";
+    config.common.default = [
+      "hyprland"
+      "gtk"
+    ];
   };
 
   xdg.userDirs = {
@@ -55,6 +57,8 @@ in
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
       "x-scheme-handler/unknown" = "firefox.desktop";
+      # Declared so Claude Code sees it registered and does not rewrite this file itself.
+      "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
     };
   };
   xdg.configFile."mimeapps.list".force = true;
