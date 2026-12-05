@@ -56,9 +56,7 @@ let
         echo "usage: theme-apply <image>" >&2
         exit 2
       fi
-      dir="''${THEME_DIR:-${cfg.dir}}"
-      mkdir -p "$dir"
-      realpath -- "$1" > "$dir/wallpaper"
+      mkdir -p "''${THEME_DIR:-${cfg.dir}}"
       exec matugen image "$1" -m dark -t ${cfg.matugen.scheme} \
         --contrast ${toString cfg.matugen.contrast} --source-color-index 0 \
         -c "''${THEME_CONFIG:-${configFile}}" -q
@@ -102,6 +100,7 @@ let
           pkgs.jq
           pkgs.lua
           pkgs.gawk
+          pkgs.procps
         ];
       }
       ''

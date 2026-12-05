@@ -2,6 +2,7 @@
 
 {
   theme.build.extraChecks = ''
+    grep -qF '@define-color subtext0 #bac2de;' $out/theme/swaync.css || fail "swaync: subtext0 should be on_surface_variant"
     grep -qF '@define-color base #1e1e2e;' $out/theme/swaync.css || fail "swaync base"
     grep -qF -e '--noti-bg: 30, 30, 46;' $out/theme/swaync.css || fail "swaync noti-bg"
   '';

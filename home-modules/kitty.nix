@@ -1,10 +1,21 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 {
   theme.build.extraChecks = ''
+    # The reload hook reaches kitty under its real process name: nixpkgs'
+    # wrapper runs it as .kitty-wrapped.
+    cp $(command -v bash) $TMPDIR/.kitty-wrapped
+    $TMPDIR/.kitty-wrapped -c "sleep 30; :" & kpid=$!
+    sleep 0.5
+    kill -0 $kpid 2>/dev/null || fail "kitty test: stand-in process did not start"
+    sh -c ${lib.escapeShellArg config.theme.templates.kitty.postHook} || true
+    sleep 0.5
+    if kill -0 $kpid 2>/dev/null; then kill $kpid; fail "kitty hook did not signal .kitty-wrapped"; fi
+
     # kitty: fallback renders Mocha.
     grep -qx 'background #1e1e2e' $out/theme/kitty.conf || fail "kitty background"
     grep -qx 'foreground #cdd6f4' $out/theme/kitty.conf || fail "kitty foreground"
@@ -51,6 +62,7 @@
   theme.templates.kitty = {
     input = ./theme/templates/kitty.conf;
     output = "${config.theme.dir}/kitty.conf";
-    postHook = "pkill -USR1 -x kitty";
+    # nixpkgs' wrapper runs kitty as .kitty-wrapped; SIGUSR1 reloads its config.
+    postHook = "${lib.getExe' pkgs.procps "pkill"} -USR1 -u \"$(id -u)\" -x 'kitty|\\.kitty-wrapped'";
   };
 }

@@ -159,6 +159,8 @@ let
 in
 {
   theme.build.extraChecks = ''
+    # Reloading only the config: a full reload re-applies monitor modes.
+    grep -qF 'hyprctl reload config-only' ${config.theme.build.config} || fail "hyprland hook should be config-only"
     # Hyprland: the border file is a Lua table with Mocha's mauve.
     grep -q 'rgba(cba6f7ff)' $out/theme/hyprland.lua || fail "hyprland.lua active border"
     F=$out/theme/hyprland.lua lua -e "local c = dofile(os.getenv('F')); assert(c.active_border and c.inactive_border)" \
@@ -475,7 +477,7 @@ in
   theme.templates.hyprland = {
     input = ./theme/templates/hyprland.lua;
     output = "${config.theme.dir}/hyprland.lua";
-    postHook = "hyprctl reload";
+    postHook = "hyprctl reload config-only";
   };
 
   # Border colours from the wallpaper, applied over the Nix fallback above.
