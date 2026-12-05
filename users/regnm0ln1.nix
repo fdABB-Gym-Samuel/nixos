@@ -6,6 +6,7 @@
 }:
 {
   imports = [
+    ../home-modules/theme.nix
     ../home-modules/hyprland.nix
     ../home-modules/kitty.nix
     ../home-modules/hyprlock.nix

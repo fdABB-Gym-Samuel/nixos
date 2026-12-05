@@ -1,9 +1,9 @@
 { config, pkgs, ... }:
-
+let
+  icons = config.theme.icons;
+in
 {
-  home.packages = with pkgs; [
-    papirus-icon-theme
-  ];
+  home.packages = [ icons.package ];
 
   qt = {
     enable = true;
@@ -15,7 +15,7 @@
     qt6ctSettings = {
       Appearance = {
         style = "kvantum";
-        icon_theme = "Papirus-Dark";
+        icon_theme = icons.name;
         standar_dialogs = "xdgdesktopportal";
       };
     };
@@ -24,8 +24,7 @@
   gtk = {
     enable = true;
     iconTheme = {
-      name = "Papirus";
-      package = pkgs.papirus-icon-theme;
+      inherit (icons) name package;
     };
   };
 

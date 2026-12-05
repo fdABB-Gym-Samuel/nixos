@@ -1,5 +1,7 @@
-{ config, pkgs, ... }:
-
+{ config, ... }:
+let
+  f = config.theme.fonts;
+in
 {
   fonts = {
     fontconfig = {
@@ -8,17 +10,13 @@
       subpixelRendering = "none";
       defaultFonts = {
         serif = [
-          "Source Serif Pro"
+          f.serif.name
           "Liberation Serif"
         ];
-        sansSerif = [
-          "Inter"
-        ];
-        monospace = [
-          "Iosevka Nerd Font"
-        ];
+        sansSerif = [ f.sans.name ];
+        monospace = [ f.mono.name ];
+        emoji = [ f.emoji.name ];
       };
     };
   };
-
 }
