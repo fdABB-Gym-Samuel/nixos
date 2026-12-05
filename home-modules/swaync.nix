@@ -1,6 +1,11 @@
 { config, pkgs, ... }:
 
 {
+  theme.build.extraChecks = ''
+    grep -qF '@define-color base #1e1e2e;' $out/theme/swaync.css || fail "swaync base"
+    grep -qF -e '--noti-bg: 30, 30, 46;' $out/theme/swaync.css || fail "swaync noti-bg"
+  '';
+
   home.packages = with pkgs; [
     brightnessctl
   ];
@@ -20,9 +25,9 @@
       control-center-width = 360;
       control-center-height = -1;
       # Match Hyprland's gaps_out so the panel lines up with tiled windows.
-      control-center-margin-top = 6;
-      control-center-margin-bottom = 30;
-      control-center-margin-right = 30;
+      control-center-margin-top = config.theme.shape.gapsOut.top;
+      control-center-margin-bottom = config.theme.shape.gapsOut.bottom;
+      control-center-margin-right = config.theme.shape.gapsOut.right;
       control-center-margin-left = 0;
 
       notification-window-width = 360;
@@ -77,12 +82,23 @@
       };
     };
 
-    # Catppuccin Mocha on top of swaync's default stylesheet: the default
-    # still provides the layout, ./swaync/style.css only restyles it.
+    # swaync's default stylesheet provides the layout; the wallpaper colours
+    # and ./swaync/style.css restyle it.
     style = ''
       @import url("file://${config.services.swaync.package}/etc/xdg/swaync/style.css");
     ''
-    + builtins.readFile ./swaync/style.css;
+    + ''
+      @import url("file://${config.theme.dir}/swaync.css");
+    ''
+    + builtins.replaceStrings [ "@SANS@" ] [ config.theme.fonts.sans.name ] (
+      builtins.readFile ./swaync/style.css
+    );
+  };
+
+  theme.templates.swaync = {
+    input = ./theme/templates/swaync.css;
+    output = "${config.theme.dir}/swaync.css";
+    postHook = "swaync-client -rs";
   };
 
 }
