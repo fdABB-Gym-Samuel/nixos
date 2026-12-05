@@ -74,7 +74,11 @@ let
   lock = "hyprlock";
   vpn = "protonvpn-app";
 
-  wallpaperScript = "${config.home.homeDirectory}/.config/nixos/util_scripts/hyprpaper_iterator.sh";
+  wallpaper = import ./theme/wallpaper.nix {
+    inherit pkgs;
+    inherit (config.theme) wallpaperDir;
+  };
+  wallpaperScript = lib.getExe wallpaper;
 
   # Renders a Nix string as a quoted, escaped Lua string literal.
   luaStr = lib.generators.toLua { };
@@ -142,7 +146,7 @@ let
   screenshotCmd = ''mkdir -p "${screenshotDir}" && FILE="${screenshotDir}/$(date +%Y-%m-%d_%H:%M:%S).png" && grim -g "$(slurp)" "$FILE" && wl-copy < "$FILE" && notify-send -i "$FILE" "Screenshot" "Saved to $FILE"'';
 
   startupCommands = [
-    "${wallpaperScript} ${host.wallpaperMonitor} --current"
+    "${wallpaperScript} ${host.wallpaperMonitor} --current --primary"
   ]
   # On multi-monitor hosts, also set the secondary monitor's wallpaper at startup.
   ++ lib.optional multiMonitor "${wallpaperScript} ${host.wallpaperMonitorSecondary} --current"
@@ -154,6 +158,33 @@ let
   ];
 in
 {
+  theme.build.extraChecks = ''
+    # Hyprland: the border file is a Lua table with Mocha's mauve.
+    grep -q 'rgba(cba6f7ff)' $out/theme/hyprland.lua || fail "hyprland.lua active border"
+    F=$out/theme/hyprland.lua lua -e "local c = dofile(os.getenv('F')); assert(c.active_border and c.inactive_border)" \
+      || fail "hyprland.lua is not a Lua table with both borders"
+
+    # Wallpaper script, against stubbed hyprctl and theme-apply.
+    mkdir -p stub; log=$TMPDIR/apply.log; : > $log
+    printf '#!/bin/sh\n[ "$1" = monitors ] && echo "Monitor eDP-1 (ID 0):"\nexit 0\n' > stub/hyprctl
+    printf '#!/bin/sh\necho "$#:$1" >> %s\n' "$log" > stub/theme-apply
+    chmod +x stub/*
+    export PATH=$PWD/stub:$PATH THEME_APPLY=$PWD/stub/theme-apply
+    run() { WALLPAPER_DIR="$1" HOME=$TMPDIR/h ${lib.getExe wallpaper} "''${@:2}"; }
+
+    # An empty wallpaper folder exits cleanly and leaves the palette alone.
+    mkdir -p empty
+    run $PWD/empty eDP-1 --primary || fail "wallpaper: empty folder did not exit 0"
+    [ ! -s $log ] || fail "wallpaper: theme-apply ran for an empty folder"
+
+    # A name with a space and a quote reaches theme-apply as one argument.
+    mkdir -p walls; touch "walls/my wall'paper.png"
+    run $PWD/walls eDP-1 --current || fail "wallpaper: --current failed"
+    [ ! -s $log ] || fail "wallpaper: theme-apply ran without --primary"
+    run $PWD/walls eDP-1 --current --primary || fail "wallpaper: --primary failed"
+    [ "$(cat $log)" = "1:$PWD/walls/my wall'paper.png" ] || fail "wallpaper: theme-apply got: $(cat $log)"
+  '';
+
   home.packages = with pkgs; [
     libnotify
     wl-clipboard
@@ -200,15 +231,11 @@ in
 
     config = {
       general = {
-        gaps_in = 10;
-        gaps_out = {
-          top = 6;
-          right = 30;
-          bottom = 30;
-          left = 30;
-        };
-        border_size = 2;
+        gaps_in = config.theme.shape.gapsIn;
+        gaps_out = config.theme.shape.gapsOut;
+        border_size = config.theme.shape.borderSize;
 
+        # Fallback until the generated colours load (see extraConfig below).
         col = {
           active_border = "rgba(780fadff)";
           inactive_border = "rgba(31297a55)";
@@ -222,7 +249,7 @@ in
       };
 
       decoration = {
-        rounding = 3;
+        rounding = config.theme.shape.rounding;
         rounding_power = 10;
 
         active_opacity = 1;
@@ -317,7 +344,7 @@ in
       (mkBind "${mainMod} + up" ''hl.dsp.focus({ direction = "up" })'')
       (mkBind "${mainMod} + down" ''hl.dsp.focus({ direction = "down" })'')
 
-      (mkBind "SHIFT + CTRL + ALT + Right" (exec "${wallpaperScript} ${host.wallpaperMonitor}"))
+      (mkBind "SHIFT + CTRL + ALT + Right" (exec "${wallpaperScript} ${host.wallpaperMonitor} --primary"))
 
       (mkBind "${mainMod} + mouse_down" ''hl.dsp.focus({ workspace = "e+1" })'')
       (mkBind "${mainMod} + mouse_up" ''hl.dsp.focus({ workspace = "e-1" })'')
@@ -444,6 +471,20 @@ in
       }
     ];
   };
+
+  theme.templates.hyprland = {
+    input = ./theme/templates/hyprland.lua;
+    output = "${config.theme.dir}/hyprland.lua";
+    postHook = "hyprctl reload";
+  };
+
+  # Border colours from the wallpaper, applied over the Nix fallback above.
+  wayland.windowManager.hyprland.extraConfig = ''
+    local ok, c = pcall(dofile, "${config.theme.dir}/hyprland.lua")
+    if ok and type(c) == "table" then
+      hl.config({ general = { col = c } })
+    end
+  '';
 
   services.hyprpaper.enable = true;
   services.hyprpaper.settings.splash = false;
