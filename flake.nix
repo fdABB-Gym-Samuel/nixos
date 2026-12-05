@@ -88,6 +88,7 @@
       formatter.${system} = treefmtEval.config.build.wrapper;
       checks.${system} = {
         formatting = treefmtEval.config.build.check self;
+        theme = self.nixosConfigurations.kunlun.config.home-manager.users.xilch.theme.build.check;
       }
       // deploy-rs.lib.${system}.deployChecks self.deploy;
 

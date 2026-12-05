@@ -24,6 +24,8 @@ let
     };
 in
 {
+  imports = [ ./theme/engine.nix ];
+
   options.theme = {
     fonts = {
       sans = mkFont "Inter" pkgs.inter;
