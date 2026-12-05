@@ -1,9 +1,23 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   # Force-installed from AMO's "latest" URL; Firefox then keeps them updated.
   amo = slug: "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
 in
 {
+  theme.build.extraChecks = ''
+    # Pywalfox reads colours in key order: 0 = background, 10 = accent,
+    # 13 = secondary accent, 15 = text.
+    w=$out/wal/colors.json
+    [ "$(jq -r '.colors | keys_unsorted | join(",")' $w)" = "$(seq -s, -f color%g 0 15)" ] \
+      || fail "wal: colour keys out of order: $(jq -c '.colors | keys_unsorted' $w)"
+    [ "$(jq -r .colors.color0 $w)" = "#11111b" ] || fail "wal: color0"
+    [ "$(jq -r .colors.color10 $w)" = "#cba6f7" ] || fail "wal: color10"
+    [ "$(jq -r .colors.color13 $w)" = "#f5c2e7" ] || fail "wal: color13"
+    [ "$(jq -r .colors.color15 $w)" = "#cdd6f4" ] || fail "wal: color15"
+    [ "$(jq -r '.wallpaper | type' $w)" = string ] || fail "wal: wallpaper is not a string"
+    grep -qF -e '--ctp-base: #1e1e2e' $out/theme/firefox.css || fail "firefox.css base"
+  '';
+
   programs.firefox = {
     enable = true;
 
@@ -62,6 +76,9 @@ in
       '';
     };
 
+    # Pywalfox's helper, which reads ~/.cache/wal/colors.json.
+    nativeMessagingHosts = [ pkgs.pywalfox-native ];
+
     policies = {
       ExtensionSettings = {
         "uBlock0@raymondhill.net" = {
@@ -71,6 +88,12 @@ in
         };
         "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
           install_url = amo "bitwarden-password-manager";
+          installation_mode = "force_installed";
+          updates_disabled = false;
+        };
+        # Recolours the browser from the wallpaper (home-modules/theme).
+        "pywalfox@frewacom.org" = {
+          install_url = amo "pywalfox";
           installation_mode = "force_installed";
           updates_disabled = false;
         };
@@ -142,12 +165,16 @@ in
             TabsToolbar = [ ];
             toolbar-menubar = [ "menubar-items" ];
             PersonalToolbar = [ "personal-bookmarks" ];
-            unified-extensions-area = [ "_446900e4-71c2-419f-a6a7-df9c091e268b_-browser-action" ];
+            unified-extensions-area = [
+              "_446900e4-71c2-419f-a6a7-df9c091e268b_-browser-action"
+              "pywalfox_frewacom_org-browser-action"
+            ];
             widget-overflow-fixed-list = [ ];
           };
           seen = [
             "ublock0_raymondhill_net-browser-action"
             "_446900e4-71c2-419f-a6a7-df9c091e268b_-browser-action"
+            "pywalfox_frewacom_org-browser-action"
             "developer-button"
             "screenshot-button"
             "reset-pbm-toolbar-button"
@@ -186,14 +213,30 @@ in
         # Otherwise shows an empty "place your bookmarks here" bar on new tabs.
         "browser.toolbars.bookmarks.visibility" = "never";
       };
-      userChrome = builtins.readFile ./firefox/mocha.css + builtins.readFile ./firefox/userChrome.css;
+      userChrome = builtins.readFile ./firefox/userChrome.css;
+      # theme.css (the wallpaper palette) is linked in below. @import must come
+      # first and can't sit inside @-moz-document.
       userContent = ''
+        @import "theme.css";
         @-moz-document url-prefix("about:"), url-prefix("chrome:") {
-        ${builtins.readFile ./firefox/mocha.css}
         ${builtins.readFile ./firefox/userContent.css}
         }
       '';
     };
+  };
+
+  home.file."${config.programs.firefox.configPath}/${config.programs.firefox.profiles.zilch.path}/chrome/theme.css".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.theme.dir}/firefox.css";
+
+  theme.templates.firefox = {
+    input = ./theme/templates/firefox.css;
+    output = "${config.theme.dir}/firefox.css";
+  };
+  # Pywalfox maps colour slots by position: see the template.
+  theme.templates.pywalfox = {
+    input = ./theme/templates/wal-colors.json;
+    output = "${config.xdg.cacheHome}/wal/colors.json";
+    postHook = "pywalfox update";
   };
 
   home.sessionVariables.BROWSER = "firefox";

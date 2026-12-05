@@ -1,32 +1,12 @@
 /* Vertical tabs on the left, collapsed to a 36px favicon strip that expands
  * on hover. Positioning and the hover animation come from Firefox's native
- * sidebar (see the sidebar.* prefs in firefox.nix); this only resizes and
- * themes it.
+ * sidebar (see the sidebar.* prefs in firefox.nix); this only resizes it.
+ * Colours come from the Pywalfox theme (home-modules/theme).
  *
  * Everything needs !important: userChrome.css is a user sheet, and user rules
  * lose to Firefox's own (author) rules otherwise. */
 
-/* Browser-UI-only colors; the palette and shared tokens are in mocha.css. */
 :root {
-  --toolbox-background-color: var(--ctp-crust) !important;
-  --toolbox-background-color-inactive: var(--ctp-crust) !important;
-  --toolbox-text-color: var(--ctp-text) !important;
-  --toolbox-text-color-inactive: var(--ctp-subtext0) !important;
-  --toolbar-background-color: var(--ctp-mantle) !important;
-  --toolbar-text-color: var(--ctp-text) !important;
-  --toolbar-field-background-color: var(--ctp-base) !important;
-  --toolbar-field-text-color: var(--ctp-text) !important;
-  --toolbarbutton-icon-fill: var(--ctp-text) !important;
-  --sidebar-background-color: var(--ctp-crust) !important;
-  --sidebar-text-color: var(--ctp-text) !important;
-  --sidebar-border-color: var(--ctp-surface0) !important;
-  --chrome-content-separator-color: var(--ctp-surface0) !important;
-  --focus-outline-color: var(--ctp-mauve) !important;
-
-  --tab-text-color: var(--ctp-subtext0) !important;
-  --tab-background-color-hover: var(--ctp-surface0) !important;
-  --tab-background-color-selected: var(--ctp-surface1) !important;
-  --tab-border-color-selected: var(--ctp-mauve) !important;
   --tab-box-shadow-selected: none !important;
 
   /* 36px collapsed strip: 28px favicon square + 2 * 4px margin. */
@@ -56,10 +36,10 @@ sidebar-main {
 
   /* The divider above the new tab button, shown only when overflowing. */
   &::after {
-    border-color: var(--ctp-surface0) !important;
+    border-color: var(--sidebar-border-color) !important;
   }
 
   .tabbrowser-tab[selected] .tab-label {
-    color: var(--ctp-text) !important;
+    color: var(--tab-selected-textcolor) !important;
   }
 }
