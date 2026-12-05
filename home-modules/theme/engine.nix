@@ -26,7 +26,7 @@ let
   mkConfig =
     name: outputOf: templates:
     toml.generate name {
-      config.custom_colors = fallback.accents;
+      config.custom_colors = fallback.seeds;
       templates = lib.mapAttrs (_: mkTemplate outputOf) templates;
     };
 
@@ -107,7 +107,9 @@ let
       ''
         export HOME=$TMPDIR
         fail() { echo "FAIL: $*" >&2; exit 1; }
-        sed "s|@OUT@|$out|g" ${checkConfig} > cfg.toml
+        # Extra checks can render elsewhere: sed "s|@OUT@|<dir>|g" "$checkConfigTmpl".
+        checkConfigTmpl=${checkConfig}
+        sed "s|@OUT@|$out|g" "$checkConfigTmpl" > cfg.toml
         mkdir -p $out
 
         # Every registered template renders from the fallback. The test

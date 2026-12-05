@@ -1,83 +1,56 @@
 {
   config,
-  pkgs,
+  lib,
   ...
 }:
 {
+  theme.build.extraChecks = ''
+    # kitty: fallback renders Mocha.
+    grep -qx 'background #1e1e2e' $out/theme/kitty.conf || fail "kitty background"
+    grep -qx 'foreground #cdd6f4' $out/theme/kitty.conf || fail "kitty foreground"
+    grep -qx 'color1 #f38ba8' $out/theme/kitty.conf || fail "kitty color1"
+
+    # kitty: a grey wallpaper still gives distinct red/green/yellow, red-ish red.
+    sed "s|@OUT@|$TMPDIR/grey|g" "$checkConfigTmpl" > grey.toml
+    matugen color hex "#808080" -m dark -c grey.toml -q
+    k=$TMPDIR/grey/theme/kitty.conf
+    c1=$(awk '$1 == "color1" { print $2 }' $k)
+    c2=$(awk '$1 == "color2" { print $2 }' $k)
+    c3=$(awk '$1 == "color3" { print $2 }' $k)
+    [ -n "$c1" ] && [ "$c1" != "$c2" ] && [ "$c2" != "$c3" ] && [ "$c1" != "$c3" ] \
+      || fail "grey: ANSI colours not distinct ($c1 $c2 $c3)"
+    h=$(echo "$c1" | awk -f ${./theme/hue.awk})
+    { [ "$h" -ge 0 ] && { [ "$h" -lt 30 ] || [ "$h" -gt 330 ]; }; } || fail "grey: color1 $c1 hue $h is not red"
+  '';
+
   programs.kitty.enable = true;
 
   programs.kitty = {
     settings = {
-      font_family = "adwaita-sans";
-
-      foreground = "#CDD6F4";
-      background = "#1E1E2E";
-      selection_foreground = "#1E1E2E";
-      selection_background = "#F5E0DC";
-
-      cursor = "#F5E0DC";
-      cursor_text_color = "#1E1E2E";
-
-      url_color = "#F5E0DC";
-
-      active_border_color = "#B4BEFE";
-      inactive_border_color = "#6C7086";
-      bell_border_color = "#F9E2AF";
+      font_family = config.theme.fonts.mono.name;
 
       wayland_titlebar_color = "system";
       macos_titlebar_color = "system";
 
-      #active_tab_foreground = "#11111B";
-      #active_tab_background = "#CBA6F7";
-      #inactive_tab_foreground = "#CDD6F4";
-      #inactive_tab_background = "#181825";
-      #tab_bar_background = "#11111B";
-
-      mark1_foreground = "#1E1E2E";
-      mark1_background = "#B4BEFE";
-      mark2_foreground = "#1E1E2E";
-      mark2_background = "#CBA6F7";
-      mark3_foreground = "#1E1E2E";
-      mark3_background = "#74C7EC";
-
-      color0 = "#45475A";
-      color8 = "#585B70";
-
-      color1 = "#F38BA8";
-      color9 = "#F38BA8";
-
-      color2 = "#A6E3A1";
-      color10 = "#A6E3A1";
-
-      color3 = "#F9E2AF";
-      color11 = "#F9E2AF";
-
-      color4 = "#89B4FA";
-      color12 = "#89B4FA";
-
-      color5 = "#F5C2E7";
-      color13 = "#F5C2E7";
-
-      color6 = "#94E2D5";
-      color14 = "#94E2D5";
-
-      color7 = "#BAC2DE";
-      color15 = "#A6ADC8";
-
-      background_opacity = 0.8;
-
+      background_opacity = config.theme.shape.opacity.terminal;
       background_blur = 0;
 
-      active_tab_foreground = "#bbf";
-      active_tab_background = "#06213b";
       active_tab_font_style = "bold";
-      inactive_tab_foreground = "#888";
-      inactive_tab_background = "#06213b";
       inactive_tab_font_style = "normal";
 
       tab_separator = "' .:|:. '";
       tab_bar_align = "center";
       tab_bar_style = "separator";
     };
+
+    # Colours come from the wallpaper (home-modules/theme). HM writes settings
+    # at mkOrder 540, so the include lands last and wins.
+    extraConfig = lib.mkAfter "include ${config.theme.dir}/kitty.conf";
+  };
+
+  theme.templates.kitty = {
+    input = ./theme/templates/kitty.conf;
+    output = "${config.theme.dir}/kitty.conf";
+    postHook = "pkill -USR1 -x kitty";
   };
 }

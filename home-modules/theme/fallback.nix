@@ -20,8 +20,12 @@ let
   };
 in
 {
-  # Shifted toward the wallpaper's colour by matugen (custom_colors).
-  inherit accents;
+  # Seeds for matugen's custom_colors, which shifts them toward the
+  # wallpaper and then takes a pastel tone. Mocha's red is already pinkish
+  # and turns pink after that, so red is seeded from Latte's truer red.
+  seeds = accents // {
+    red = "#e64553";
+  };
 
   roles = accents // {
     surface_container_lowest = "#11111b";
