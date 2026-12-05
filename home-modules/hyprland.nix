@@ -66,7 +66,6 @@ let
   browser = "firefox";
   fileManager = "nemo";
   menu = "wofi --show drun";
-  editor = "code";
   office = "onlyoffice-desktopeditors";
   editorConf = "code ~/projects/dotfiles";
   music = "spotify";
@@ -325,9 +324,10 @@ in
       (mkBind "${mainMod} + G" (exec "steam"))
       (mkBind "${mainMod} + S" (exec music))
       (mkBind "${mainMod} + P" (exec signal))
-      (mkBind "${mainMod} + C" (exec editor))
       (mkBind "${mainMod} + O" (exec office))
       (mkBind "${mainMod} + L" (exec lock))
+      # Anki review window (anki-bar plugin in the bar).
+      (mkBind "${mainMod} + C" (exec "catppuccin-bar ipc call anki toggle"))
       (mkBind "${mainMod} + SHIFT + C" (exec editorConf))
       (mkBind "${mainMod} + X" "hl.dsp.window.close()")
       (mkBind "${mainMod} + SHIFT + ALT + CTRL + M" "hl.dsp.exit()")

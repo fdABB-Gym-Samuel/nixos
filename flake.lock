@@ -1,5 +1,30 @@
 {
   "nodes": {
+    "anki-bar": {
+      "inputs": {
+        "catppuccin-bar": [
+          "quickshell-bar"
+        ],
+        "nixpkgs": [
+          "anki-bar",
+          "catppuccin-bar",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796463097,
+        "narHash": "sha256-QLche5jaTSwb+q9tvJEM4Pp3jEhMyNFXN+ByMO6idqg=",
+        "owner": "fdABB-Gym-Samuel",
+        "repo": "anki-bar",
+        "rev": "0fefed92121b6cd0158e615df95856e36c1b99ca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "fdABB-Gym-Samuel",
+        "repo": "anki-bar",
+        "type": "github"
+      }
+    },
     "cargo-schnee": {
       "inputs": {
         "nixpkgs": [
@@ -33,11 +58,11 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1792446739,
-        "narHash": "sha256-eINUtQW48bf9G3EYprthHMll8VDKxaXQP52TZFuwMmE=",
+        "lastModified": 1796424812,
+        "narHash": "sha256-ea7wYJkqFgqdr4+mw1XCdykljxRPCiLioTpwLPr5jXg=",
         "owner": "serokell",
         "repo": "deploy-rs",
-        "rev": "1cec0527bd09074bbee6d4461900ce5d58267217",
+        "rev": "34e1c5895f8bfd00e2dfb12548c0041407dce717",
         "type": "github"
       },
       "original": {
@@ -163,11 +188,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795366757,
-        "narHash": "sha256-Tp4Kh4R7ID1f2mMCDlb2PiFQ/DZZsnXB2u2juWN+TT4=",
+        "lastModified": 1796442876,
+        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "3b8140d21fa0a70b1b38c2ed29853dfe686234a6",
+        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
         "type": "github"
       },
       "original": {
@@ -219,11 +244,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -260,11 +285,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1786910814,
-        "narHash": "sha256-Q0Ov/JCxp3dv6tlHghCAWEsay68W82oFI0cSGeU5QKI=",
+        "lastModified": 1796001997,
+        "narHash": "sha256-kyranms6pk9cix4HO8NcOW2RDEUtT+5XMVbfFwy19B4=",
         "ref": "refs/heads/main",
-        "rev": "e59624909bd3c7788fe1c5417b31a5cb169636ab",
-        "revCount": 19,
+        "rev": "2f76f1677454025fe0574e6ea2e9682902f7b7c1",
+        "revCount": 32,
         "type": "git",
         "url": "ssh://git@github.com/fdABB-Gym-Samuel/qsbar"
       },
@@ -275,6 +300,7 @@
     },
     "root": {
       "inputs": {
+        "anki-bar": "anki-bar",
         "deploy-rs": "deploy-rs",
         "depot": "depot",
         "home-manager": "home-manager",
@@ -392,11 +418,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795173499,
-        "narHash": "sha256-J8IYl3oEdctyvBgWr+/L01MY5Xm0TU4WXwZDccN5jjk=",
+        "lastModified": 1796276933,
+        "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "a0a97e31a897a3537eea5c49df4f8adaa83b3b37",
+        "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
         "type": "github"
       },
       "original": {

@@ -21,6 +21,10 @@
       url = "git+ssh://git@github.com/fdABB-Gym-Samuel/qsbar";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    anki-bar = {
+      url = "github:fdABB-Gym-Samuel/anki-bar";
+      inputs.catppuccin-bar.follows = "quickshell-bar";
+    };
     depot = {
       url = "git+ssh://forgejo@git.cenitly.com:18088/cenitly/depot";
     };
