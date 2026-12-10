@@ -74,11 +74,9 @@ pkgs.writeShellApplication {
       NEXT="''${WALLPAPERS[$(((INDEX + 1) % ''${#WALLPAPERS[@]}))]}"
     fi
 
-    hyprctl hyprpaper preload "$NEXT"
+    # hyprpaper 0.8 loads and frees images itself; `wallpaper` is its only
+    # request (preload/unload are gone and now fail).
     hyprctl hyprpaper wallpaper "$MONITOR,$NEXT"
-    if [ "$RELOAD_CURRENT" = false ] && [ -n "$CURRENT" ] && [ "$CURRENT" != "$NEXT" ]; then
-      hyprctl hyprpaper unload "$CURRENT"
-    fi
     echo "$NEXT" >"$STATE_FILE"
     echo "Set $MONITOR to: $NEXT"
 

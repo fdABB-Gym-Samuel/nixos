@@ -18,7 +18,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     quickshell-bar = {
-      url = "git+ssh://git@github.com/fdABB-Gym-Samuel/qsbar";
+      url = "github:fdABB-Gym-Samuel/qsbar";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     anki-bar = {

@@ -166,8 +166,18 @@ in
       || fail "hyprland.lua is not a Lua table with both borders"
 
     # Wallpaper script, against stubbed hyprctl and theme-apply.
-    mkdir -p stub; log=$TMPDIR/apply.log; : > $log
-    printf '#!/bin/sh\n[ "$1" = monitors ] && echo "Monitor eDP-1 (ID 0):"\nexit 0\n' > stub/hyprctl
+    # The stub behaves like Hyprland 0.57 with hyprpaper 0.8: `hyprctl hyprpaper`
+    # only accepts `wallpaper`; the old preload/unload requests fail.
+    mkdir -p stub; log=$TMPDIR/apply.log; : > $log; hplog=$TMPDIR/hyprpaper.log; : > $hplog
+    cat > stub/hyprctl <<EOF
+    #!/bin/sh
+    case "\$1 \$2" in
+      "monitors "*) echo "Monitor eDP-1 (ID 0):" ;;
+      "hyprpaper wallpaper") echo "\$3" >> $hplog ;;
+      "hyprpaper "*) echo "invalid hyprpaper request" >&2; exit 1 ;;
+    esac
+    exit 0
+    EOF
     printf '#!/bin/sh\necho "$#:$1" >> %s\n' "$log" > stub/theme-apply
     chmod +x stub/*
     export PATH=$PWD/stub:$PATH THEME_APPLY=$PWD/stub/theme-apply
@@ -184,6 +194,12 @@ in
     [ ! -s $log ] || fail "wallpaper: theme-apply ran without --primary"
     run $PWD/walls eDP-1 --current --primary || fail "wallpaper: --primary failed"
     [ "$(cat $log)" = "1:$PWD/walls/my wall'paper.png" ] || fail "wallpaper: theme-apply got: $(cat $log)"
+    [ "$(tail -1 $hplog)" = "eDP-1,$PWD/walls/my wall'paper.png" ] || fail "wallpaper: hyprpaper not set (log: $(cat $hplog))"
+
+    # Cycling (no --current) moves on to the next wallpaper and sets it.
+    touch walls/b.png
+    run $PWD/walls eDP-1 || fail "wallpaper: cycling failed"
+    [ "$(tail -1 $hplog)" = "eDP-1,$PWD/walls/b.png" ] || fail "wallpaper: cycling set: $(tail -1 $hplog)"
   '';
 
   home.packages = with pkgs; [

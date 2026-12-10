@@ -12,11 +12,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796463097,
-        "narHash": "sha256-QLche5jaTSwb+q9tvJEM4Pp3jEhMyNFXN+ByMO6idqg=",
+        "lastModified": 1796909918,
+        "narHash": "sha256-vL0PpfxHIfcj6KMCmd2kQ8k5dTxOUS7Xwf17zLmnOcA=",
         "owner": "fdABB-Gym-Samuel",
         "repo": "anki-bar",
-        "rev": "0fefed92121b6cd0158e615df95856e36c1b99ca",
+        "rev": "bdc65e98f1ab7b8edcda84872e98a1dd47e79655",
         "type": "github"
       },
       "original": {
@@ -35,11 +35,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795470158,
-        "narHash": "sha256-9BNv3dSEAtLdpS6gY4jcI3IO2ACxLud6ciXfQES24V4=",
+        "lastModified": 1795830305,
+        "narHash": "sha256-u6Y7Uyw/yROosjgv7Ke6wfI3jmQrXhnFg7ijbmosAWo=",
         "owner": "poly2it",
         "repo": "cargo-schnee",
-        "rev": "fb424d65658ce5460b56ee66c41fb39389995c66",
+        "rev": "5e4db604a8eb4e4795ced958591f7b889d1347fb",
         "type": "github"
       },
       "original": {
@@ -81,11 +81,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1795472645,
-        "narHash": "sha256-y2mqOw3cOWJC/eblTuECEK56C3qepp8BLWXSxSyInYU=",
+        "lastModified": 1796290864,
+        "narHash": "sha256-JGJL6d1+vzb39loNiQm6zuxRQQtvlOdVHvI70qazSpw=",
         "ref": "refs/heads/master",
-        "rev": "db6f20ef9bf61e3520d76682eec88b5b6e827f12",
-        "revCount": 169,
+        "rev": "6a5514f9379a3845b4e625652f51bc4d7b590847",
+        "revCount": 186,
         "type": "git",
         "url": "ssh://forgejo@git.cenitly.com:18088/cenitly/depot"
       },
@@ -188,11 +188,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796442876,
-        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
+        "lastModified": 1796790674,
+        "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+        "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
         "type": "github"
       },
       "original": {
@@ -244,11 +244,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
         "type": "github"
       },
       "original": {
@@ -285,17 +285,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796001997,
-        "narHash": "sha256-kyranms6pk9cix4HO8NcOW2RDEUtT+5XMVbfFwy19B4=",
-        "ref": "refs/heads/main",
-        "rev": "2f76f1677454025fe0574e6ea2e9682902f7b7c1",
-        "revCount": 32,
-        "type": "git",
-        "url": "ssh://git@github.com/fdABB-Gym-Samuel/qsbar"
+        "lastModified": 1796466489,
+        "narHash": "sha256-1fF3AQD6Aj3AC1fQ8OE9zN+dX2WrWv/uvvx7U5gkyRQ=",
+        "owner": "fdABB-Gym-Samuel",
+        "repo": "qsbar",
+        "rev": "1aa83d12bb9f8bcaf28b0173a23256c8e879b9a5",
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/fdABB-Gym-Samuel/qsbar"
+        "owner": "fdABB-Gym-Samuel",
+        "repo": "qsbar",
+        "type": "github"
       }
     },
     "root": {
@@ -418,11 +418,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796276933,
-        "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
+        "lastModified": 1796678579,
+        "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
+        "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
         "type": "github"
       },
       "original": {

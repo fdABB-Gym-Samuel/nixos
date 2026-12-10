@@ -9,6 +9,7 @@
     pkg:
     builtins.elem (lib.getName pkg) [
       "claude-code"
+      "airtame"
     ];
 
   environment.systemPackages = with pkgs; [

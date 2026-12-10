@@ -15,13 +15,23 @@ let
 
   # Hooks are best-effort: a program that isn't running must not fail a
   # wallpaper switch.
+  # matugen rewrites outputs in place; an `atomic` template is rendered next to
+  # its output and renamed over it, so a watcher never reads it half-written.
   mkTemplate =
     outputOf: t:
+    let
+      out = outputOf t.output;
+      install = lib.optional t.atomic "mv -f ${lib.escapeShellArg "${out}.new"} ${lib.escapeShellArg out}";
+      hooks = install ++ lib.optional (t.postHook != null) t.postHook;
+    in
     {
       input_path = "${t.input}";
-      output_path = outputOf t.output;
+      output_path = if t.atomic then "${out}.new" else out;
     }
-    // lib.optionalAttrs (t.postHook != null) { post_hook = "${t.postHook} || true"; };
+    // lib.optionalAttrs (hooks != [ ]) {
+      # stdout is the palette dump (theme-apply -j), so hooks print to stderr.
+      post_hook = "{ ${lib.concatStringsSep " && " hooks}; } >&2 || true";
+    };
 
   mkConfig =
     name: outputOf: templates:
@@ -56,27 +66,32 @@ let
         echo "usage: theme-apply <image>" >&2
         exit 2
       fi
-      mkdir -p "''${THEME_DIR:-${cfg.dir}}"
-      exec matugen image "$1" -m dark -t ${cfg.matugen.scheme} \
+      dir="''${THEME_DIR:-${cfg.dir}}"
+      mkdir -p "$dir"
+      # -j dumps the palette, saved so a rebuild can re-render from it.
+      matugen image "$1" -m dark -t ${cfg.matugen.scheme} \
         --contrast ${toString cfg.matugen.contrast} --source-color-index 0 \
-        -c "''${THEME_CONFIG:-${configFile}}" -q
+        -c "''${THEME_CONFIG:-${configFile}}" -q -j hex > "$dir/palette.json.new"
+      mv "$dir/palette.json.new" "$dir/palette.json"
     '';
   };
 
-  # Renders the Mocha fallback unless a palette already exists, so a rebuild
-  # never resets the wallpaper's colours.
-  fallbackScript = pkgs.writeShellApplication {
-    name = "theme-fallback";
+  # Run on every activation: re-renders all templates from the wallpaper's
+  # saved palette, so template and layout changes apply on rebuild without
+  # resetting the colours; renders Mocha until a wallpaper has been applied.
+  refreshScript = pkgs.writeShellApplication {
+    name = "theme-refresh";
     runtimeInputs = [
       pkgs.matugen
       pkgs.coreutils
     ];
     text = ''
       dir="''${THEME_DIR:-${cfg.dir}}"
-      [ -e "$dir/kitty.conf" ] && exit 0
+      palette=${fallbackJson}
+      if [ -s "$dir/palette.json" ]; then palette=$dir/palette.json; fi
       mkdir -p "$dir"
-      matugen json ${fallbackJson} -m dark -c "''${THEME_CONFIG:-${configFile}}" -q \
-        || echo "theme: fallback render failed" >&2
+      matugen json "$palette" -m dark -c "''${THEME_CONFIG:-${configFile}}" -q \
+        || echo "theme: rendering from $palette failed" >&2
     '';
   };
 
@@ -88,6 +103,7 @@ let
       input = ./templates/test.txt;
       output = "${cfg.dir}/test.txt";
       postHook = "false";
+      atomic = false;
     };
   };
   checkConfig = mkConfig "matugen-check.toml" checkOutput checkTemplates;
@@ -116,16 +132,25 @@ let
         matugen json ${fallbackJson} -m dark -c cfg.toml -q || fail "fallback render (or a failing hook) failed"
         [ "$(cat $out/theme/test.txt)" = "#1e1e2e #f38ba8" ] || fail "test.txt: $(cat $out/theme/test.txt)"
 
-        # The activation fallback renders into an empty theme dir...
+        # theme-apply saves the wallpaper's palette next to the outputs.
+        img=$TMPDIR/wall.png
+        echo iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVQI12M0CDjAwMDAxMDAwMDAAAAOmgFEJsYvbQAAAABJRU5ErkJggg== | base64 -d > $img
+        THEME_DIR=$TMPDIR/g THEME_CONFIG=cfg.toml ${lib.getExe apply} $img || fail "theme-apply failed"
+        jq -e '.colors.primary' $TMPDIR/g/palette.json >/dev/null || fail "theme-apply did not save palette.json"
+        wallpaperText=$(cat $out/theme/test.txt)
+        [ "$wallpaperText" != "#1e1e2e #f38ba8" ] || fail "theme-apply rendered Mocha, not the wallpaper"
+
+        # A rebuild re-renders every template from the saved palette (so template
+        # and layout changes apply) instead of resetting to Mocha...
         rm $out/theme/test.txt
-        THEME_DIR=$TMPDIR/g THEME_CONFIG=cfg.toml ${lib.getExe fallbackScript}
-        [ -e $out/theme/test.txt ] || fail "fallback script did not render into an empty dir"
-        # ...and leaves an existing palette alone.
+        THEME_DIR=$TMPDIR/g THEME_CONFIG=cfg.toml ${lib.getExe refreshScript}
+        [ "$(cat $out/theme/test.txt)" = "$wallpaperText" ] || fail "rebuild did not keep the wallpaper palette: $(cat $out/theme/test.txt)"
+        # ...and renders Mocha when no palette has been saved yet.
         rm $out/theme/test.txt
-        echo MARKER > $TMPDIR/g/kitty.conf
-        THEME_DIR=$TMPDIR/g THEME_CONFIG=cfg.toml ${lib.getExe fallbackScript}
-        [ ! -e $out/theme/test.txt ] || fail "fallback script re-rendered over an existing palette"
-        [ "$(cat $TMPDIR/g/kitty.conf)" = MARKER ] || fail "kitty.conf was overwritten"
+        THEME_DIR=$TMPDIR/empty THEME_CONFIG=cfg.toml ${lib.getExe refreshScript}
+        [ "$(cat $out/theme/test.txt)" = "#1e1e2e #f38ba8" ] || fail "no palette: expected Mocha, got $(cat $out/theme/test.txt)"
+        # The re-rendered outputs are restored for the extra checks below.
+        matugen json ${fallbackJson} -m dark -c cfg.toml -q
 
         ${cfg.build.extraChecks}
       '';
@@ -148,6 +173,11 @@ in
               default = null;
               description = "Reload command run after rendering; failures are ignored.";
             };
+            atomic = mkOption {
+              type = types.bool;
+              default = false;
+              description = "Replace the output by renaming, for files a program watches.";
+            };
           };
         }
       );
@@ -169,10 +199,10 @@ in
         readOnly = true;
         default = apply;
       };
-      fallbackScript = mkOption {
+      refreshScript = mkOption {
         type = types.package;
         readOnly = true;
-        default = fallbackScript;
+        default = refreshScript;
       };
       extraChecks = mkOption {
         type = types.lines;
@@ -190,8 +220,8 @@ in
   config = {
     home.packages = [ apply ];
     xdg.configFile."matugen/config.toml".source = configFile;
-    home.activation.themeFallback = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${lib.getExe fallbackScript} || true
+    home.activation.themeRefresh = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${lib.getExe refreshScript} || true
     '';
   };
 }
